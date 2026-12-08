@@ -20,6 +20,15 @@ void MainWindow::applyStyles() {
         QMainWindow {
             background-color: #f4f6f9;
         }
+        QMessageBox {
+            background-color: #ffffff;
+            color: #0f172a;
+        }
+        QMessageBox QLabel {
+            color: #0f172a;
+            background-color: transparent;
+            font-weight: normal;
+        }
         QLabel {
             color: #0f172a;
             font-weight: bold;
