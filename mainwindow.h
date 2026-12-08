@@ -8,8 +8,6 @@
 #include <QPushButton>
 #include <QTextBrowser>
 #include <QListWidget>
-#include <stack>
-#include <queue>
 #include "algoritma.h"
 
 class MainWindow : public QMainWindow {
@@ -25,6 +23,7 @@ private slots:
     void onLinearSearch();
     void onBinarySearch();
     void onCariRute();
+    void onLihatGraph();
     void onTambahAntrean();
     void onKunjungiBerikutnya();
     void onUndoRiwayat();
@@ -33,9 +32,9 @@ private:
     SistemWisata sistem;
     std::vector<Wisata> dataTampil;
 
-    // Materi Tambahan: Stack (Riwayat Rute) & Queue (Antrean Itinerary)
-    std::stack<QString> stackRiwayat;
-    std::queue<Wisata> queueItinerary;
+    // Struktur Data Tambahan Mandiri (Linked-List Based)
+    ManualStack stackRiwayat;
+    ManualQueue queueItinerary;
 
     // Komponen UI Qt Widgets
     QTableWidget *tableWisata;
@@ -48,6 +47,7 @@ private:
     QListWidget *listStack;
 
     void setupUI();
+    void applyStyles();
     void renderTabel(const std::vector<Wisata> &data);
     void renderQueue();
     void renderStack();

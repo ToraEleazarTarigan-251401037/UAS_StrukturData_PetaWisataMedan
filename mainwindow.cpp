@@ -5,23 +5,126 @@
 #include <QLabel>
 #include <QHeaderView>
 #include <QMessageBox>
-#include <QSplitter>
 
 MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent) {
     dataTampil = sistem.daftarWisata;
     setupUI();
+    applyStyles();
     renderTabel(dataTampil);
 }
 
 MainWindow::~MainWindow() {}
 
+void MainWindow::applyStyles() {
+    setStyleSheet(R"(
+        QMainWindow {
+            background-color: #f4f6f9;
+        }
+        QLabel {
+            color: #0f172a;
+            font-weight: bold;
+        }
+        QGroupBox {
+            font-weight: bold;
+            font-size: 13px;
+            color: #1e293b;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            margin-top: 12px;
+            padding-top: 14px;
+            background-color: #ffffff;
+        }
+        QGroupBox::title {
+            subcontrol-origin: margin;
+            left: 12px;
+            padding: 0 6px;
+        }
+        QPushButton {
+            background-color: #2563eb;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            padding: 6px 12px;
+            font-weight: bold;
+        }
+        QPushButton:hover {
+            background-color: #1d4ed8;
+        }
+        QPushButton:pressed {
+            background-color: #1e40af;
+        }
+        QPushButton#btnSecondary {
+            background-color: #475569;
+        }
+        QPushButton#btnSecondary:hover {
+            background-color: #334155;
+        }
+        QPushButton#btnSuccess {
+            background-color: #059669;
+            padding: 8px;
+        }
+        QPushButton#btnSuccess:hover {
+            background-color: #047857;
+        }
+        QPushButton#btnDanger {
+            background-color: #dc2626;
+        }
+        QPushButton#btnDanger:hover {
+            background-color: #b91c1c;
+        }
+        QLineEdit, QComboBox {
+            padding: 6px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            background-color: #f8fafc;
+            color: #0f172a;
+        }
+        QComboBox QAbstractItemView {
+            background-color: #ffffff;
+            color: #0f172a;
+            selection-background-color: #dbeafe;
+            selection-color: #1e3a8a;
+        }
+        QTableWidget {
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            background-color: #ffffff;
+            color: #0f172a;
+            gridline-color: #e2e8f0;
+            selection-background-color: #dbeafe;
+            selection-color: #1e3a8a;
+        }
+        QTableWidget::item {
+            color: #0f172a;
+            padding: 4px;
+        }
+        QHeaderView::section {
+            background-color: #1e293b;
+            color: white;
+            padding: 6px;
+            font-weight: bold;
+            border: none;
+        }
+        QTextBrowser, QListWidget {
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            background-color: #f8fafc;
+            color: #0f172a;
+            padding: 4px;
+        }
+    )");
+}
+
+
 void MainWindow::setupUI() {
-    setWindowTitle("Peta Wisata Kota Medan - Struktur Data (Qt C++)");
-    resize(1200, 720);
+    setWindowTitle("Peta Wisata Kota Medan - Projek Akhir Struktur Data (Qt C++)");
+    resize(1240, 740);
 
     QWidget *central = new QWidget(this);
     setCentralWidget(central);
     QHBoxLayout *mainLayout = new QHBoxLayout(central);
+    mainLayout->setSpacing(14);
+    mainLayout->setContentsMargins(14, 14, 14, 14);
 
     // ================= PANEL KIRI: DATA, SORTING & SEARCHING =================
     QVBoxLayout *leftLayout = new QVBoxLayout();
@@ -38,6 +141,7 @@ void MainWindow::setupUI() {
     comboSort->addItem("Jarak Terdekat dari USU (Insertion Sort)");
     comboSort->addItem("Nama Wisata A - Z (Selection Sort)");
     QPushButton *btnReset = new QPushButton("Reset Data");
+    btnReset->setObjectName("btnSecondary");
     sortRow->addWidget(comboSort, 1);
     sortRow->addWidget(btnReset);
     filterLayout->addLayout(sortRow);
@@ -45,7 +149,7 @@ void MainWindow::setupUI() {
     // Baris Searching
     QHBoxLayout *searchRow = new QHBoxLayout();
     editCari = new QLineEdit();
-    editCari->setPlaceholderText("Ketik nama/kategori (Linear) atau nama lengkap (Binary)...");
+    editCari->setPlaceholderText("Ketik kata kunci (Linear) atau nama lengkap persis (Binary)...");
     QPushButton *btnLinear = new QPushButton("Linear Search");
     QPushButton *btnBinary = new QPushButton("Binary Search");
     searchRow->addWidget(editCari, 1);
@@ -60,13 +164,18 @@ void MainWindow::setupUI() {
     tableWisata->setColumnCount(5);
     tableWisata->setHorizontalHeaderLabels({"ID", "Nama Destinasi Wisata", "Kategori", "Rating", "Jarak USU (km)"});
     tableWisata->horizontalHeader()->setSectionResizeMode(1, QHeaderView::Stretch);
+    tableWisata->setColumnWidth(0, 45);
+    tableWisata->setColumnWidth(2, 110);
+    tableWisata->setColumnWidth(3, 70);
+    tableWisata->setColumnWidth(4, 115);
     tableWisata->setSelectionBehavior(QAbstractItemView::SelectRows);
     tableWisata->setEditTriggers(QAbstractItemView::NoEditTriggers);
+    tableWisata->verticalHeader()->setVisible(false);
     leftLayout->addWidget(tableWisata, 1);
 
     // Tombol Tambah ke Queue Itinerary
-    QPushButton *btnTambahQueue = new QPushButton("+ Masukkan Wisata Terpilih ke Antrean Kunjungan (Queue)");
-    btnTambahQueue->setStyleSheet("padding: 8px; font-weight: bold;");
+    QPushButton *btnTambahQueue = new QPushButton("+ Masukkan Wisata Terpilih ke Antrean Kunjungan (Manual Queue)");
+    btnTambahQueue->setObjectName("btnSuccess");
     leftLayout->addWidget(btnTambahQueue);
 
     mainLayout->addLayout(leftLayout, 3);
@@ -75,7 +184,7 @@ void MainWindow::setupUI() {
     QVBoxLayout *rightLayout = new QVBoxLayout();
 
     // 1. Graph & Dijkstra (Priority Queue)
-    QGroupBox *groupGraph = new QGroupBox("Rute Terpendek Antar Wisata (Graph & Dijkstra Priority Queue)");
+    QGroupBox *groupGraph = new QGroupBox("Rute Terpendek & Jaringan Graph (Dijkstra Priority Queue)");
     QVBoxLayout *graphLayout = new QVBoxLayout(groupGraph);
 
     QHBoxLayout *asalRow = new QHBoxLayout();
@@ -97,31 +206,37 @@ void MainWindow::setupUI() {
     }
     comboTujuan->setCurrentIndex(3); // Default tujuan: Merdeka Walk
 
-    QPushButton *btnRute = new QPushButton("Hitung Rute Terpendek (Dijkstra)");
-    btnRute->setStyleSheet("padding: 6px; font-weight: bold;");
-    graphLayout->addWidget(btnRute);
+    QHBoxLayout *graphBtnRow = new QHBoxLayout();
+    QPushButton *btnRute = new QPushButton("Hitung Rute Terpendek");
+    QPushButton *btnLihatGraph = new QPushButton("Lihat Koneksi Graph");
+    btnLihatGraph->setObjectName("btnSecondary");
+    graphBtnRow->addWidget(btnRute, 2);
+    graphBtnRow->addWidget(btnLihatGraph, 1);
+    graphLayout->addLayout(graphBtnRow);
 
     browserRute = new QTextBrowser();
-    browserRute->setMaximumHeight(140);
-    browserRute->setPlaceholderText("Hasil jalur rute terpendek dan bobot jarak akan tampil di sini...");
+    browserRute->setMaximumHeight(150);
+    browserRute->setPlaceholderText("Hasil jalur rute terpendek atau daftar koneksi antar simpul graph akan tampil di sini...");
     graphLayout->addWidget(browserRute);
 
     rightLayout->addWidget(groupGraph);
 
-    // 2. Queue (Antrean Itinerary)
-    QGroupBox *groupQueue = new QGroupBox("Rencana Kunjungan Wisata (Queue - FIFO)");
+    // 2. Manual Queue (Antrean Itinerary)
+    QGroupBox *groupQueue = new QGroupBox("Rencana Kunjungan Wisata (Manual Queue - FIFO)");
     QVBoxLayout *queueLayout = new QVBoxLayout(groupQueue);
     listQueue = new QListWidget();
     QPushButton *btnDequeue = new QPushButton("Kunjungi Destinasi Pertama (Dequeue)");
+    btnDequeue->setObjectName("btnSuccess");
     queueLayout->addWidget(listQueue);
     queueLayout->addWidget(btnDequeue);
     rightLayout->addWidget(groupQueue);
 
-    // 3. Stack (Riwayat Pengecekan Rute)
-    QGroupBox *groupStack = new QGroupBox("Riwayat Pencarian Rute (Stack - LIFO)");
+    // 3. Manual Stack (Riwayat Pengecekan Rute)
+    QGroupBox *groupStack = new QGroupBox("Riwayat Pencarian Rute (Manual Stack - LIFO)");
     QVBoxLayout *stackLayout = new QVBoxLayout(groupStack);
     listStack = new QListWidget();
     QPushButton *btnUndoStack = new QPushButton("Hapus Riwayat Terakhir (Pop / Undo)");
+    btnUndoStack->setObjectName("btnDanger");
     stackLayout->addWidget(listStack);
     stackLayout->addWidget(btnUndoStack);
     rightLayout->addWidget(groupStack);
@@ -134,6 +249,7 @@ void MainWindow::setupUI() {
     connect(btnLinear, &QPushButton::clicked, this, &MainWindow::onLinearSearch);
     connect(btnBinary, &QPushButton::clicked, this, &MainWindow::onBinarySearch);
     connect(btnRute, &QPushButton::clicked, this, &MainWindow::onCariRute);
+    connect(btnLihatGraph, &QPushButton::clicked, this, &MainWindow::onLihatGraph);
     connect(btnTambahQueue, &QPushButton::clicked, this, &MainWindow::onTambahAntrean);
     connect(btnDequeue, &QPushButton::clicked, this, &MainWindow::onKunjungiBerikutnya);
     connect(btnUndoStack, &QPushButton::clicked, this, &MainWindow::onUndoRiwayat);
@@ -196,7 +312,6 @@ void MainWindow::onBinarySearch() {
         return;
     }
 
-    // Binary search mewajibkan data terurut (menggunakan Selection Sort A-Z)
     std::vector<Wisata> sorted = sistem.daftarWisata;
     sistem.selectionSortNama(sorted);
 
@@ -221,24 +336,51 @@ void MainWindow::onCariRute() {
         return;
     }
 
-    QStringList namaJalur;
-    for (int id : hasil.jalur) {
-        namaJalur << QString::fromStdString(sistem.daftarWisata[id].nama);
+    QStringList segmenJalur;
+    for (size_t i = 0; i < hasil.jalur.size(); i++) {
+        int id = hasil.jalur[i];
+        QString nama = QString::fromStdString(sistem.daftarWisata[id].nama);
+        if (i + 1 < hasil.jalur.size()) {
+            int nextId = hasil.jalur[i + 1];
+            double bobot = sistem.adj[id][nextId];
+            segmenJalur << QString("%1 <i>(%2 km)</i>").arg(nama).arg(QString::number(bobot, 'f', 1));
+        } else {
+            segmenJalur << nama;
+        }
     }
 
-    QString teksRute = namaJalur.join("  →  ");
-    QString ringkasan = QString("<b>Rute Terpendek:</b><br>%1<br><br><b>Total Jarak:</b> %2 km")
+    QString teksRute = segmenJalur.join("  →  ");
+    QString ringkasan = QString("<b>Rute Terpendek (Dijkstra Priority Queue):</b><br>%1<br><br><b>Total Jarak:</b> %2 km")
                             .arg(teksRute)
                             .arg(QString::number(hasil.totalJarak, 'f', 1));
     browserRute->setHtml(ringkasan);
 
-    // Push ke Stack Riwayat (LIFO)
+    // Push ke Manual Stack Riwayat (LIFO)
     QString logStack = QString("%1 → %2 (%3 km)")
                            .arg(QString::fromStdString(sistem.daftarWisata[src].nama))
                            .arg(QString::fromStdString(sistem.daftarWisata[dst].nama))
                            .arg(QString::number(hasil.totalJarak, 'f', 1));
     stackRiwayat.push(logStack);
     renderStack();
+}
+
+void MainWindow::onLihatGraph() {
+    QString html = "<b>Daftar Koneksi Antar Simpul Graph (Adjacency List):</b><br><br>";
+    for (int i = 0; i < SistemWisata::N; i++) {
+        QStringList tetangga;
+        for (int j = 0; j < SistemWisata::N; j++) {
+            if (i != j && sistem.adj[i][j] < sistem.INF) {
+                tetangga << QString("%1 (%2 km)")
+                .arg(QString::fromStdString(sistem.daftarWisata[j].nama))
+                    .arg(QString::number(sistem.adj[i][j], 'f', 1));
+            }
+        }
+        html += QString("<b>[%1] %2</b> → %3<br>")
+                    .arg(i)
+                    .arg(QString::fromStdString(sistem.daftarWisata[i].nama))
+                    .arg(tetangga.join(", "));
+    }
+    browserRute->setHtml(html);
 }
 
 void MainWindow::onTambahAntrean() {
@@ -248,18 +390,18 @@ void MainWindow::onTambahAntrean() {
         return;
     }
 
-    queueItinerary.push(dataTampil[row]);
+    queueItinerary.enqueue(dataTampil[row]);
     renderQueue();
 }
 
 void MainWindow::onKunjungiBerikutnya() {
-    if (queueItinerary.empty()) {
+    if (queueItinerary.isEmpty()) {
         QMessageBox::information(this, "Antrean Kosong", "Belum ada rencana kunjungan di dalam Queue.");
         return;
     }
 
     Wisata tujuan = queueItinerary.front();
-    queueItinerary.pop();
+    queueItinerary.dequeue();
     renderQueue();
 
     QMessageBox::information(this, "Berkunjung",
@@ -269,7 +411,7 @@ void MainWindow::onKunjungiBerikutnya() {
 }
 
 void MainWindow::onUndoRiwayat() {
-    if (stackRiwayat.empty()) {
+    if (stackRiwayat.isEmpty()) {
         QMessageBox::information(this, "Riwayat Kosong", "Tidak ada riwayat rute di dalam Stack.");
         return;
     }
@@ -279,23 +421,19 @@ void MainWindow::onUndoRiwayat() {
 
 void MainWindow::renderQueue() {
     listQueue->clear();
-    std::queue<Wisata> temp = queueItinerary;
-    int urutan = 1;
-    while (!temp.empty()) {
-        Wisata w = temp.front();
-        temp.pop();
+    std::vector<Wisata> items = queueItinerary.toVector();
+    for (size_t i = 0; i < items.size(); i++) {
         listQueue->addItem(QString("%1. %2 (%3 km)")
-                               .arg(urutan++)
-                               .arg(QString::fromStdString(w.nama))
-                               .arg(QString::number(w.jarakUser, 'f', 1)));
+                               .arg(i + 1)
+                               .arg(QString::fromStdString(items[i].nama))
+                               .arg(QString::number(items[i].jarakUser, 'f', 1)));
     }
 }
 
 void MainWindow::renderStack() {
     listStack->clear();
-    std::stack<QString> temp = stackRiwayat;
-    while (!temp.empty()) {
-        listStack->addItem("• " + temp.top());
-        temp.pop();
+    std::vector<QString> items = stackRiwayat.toVector();
+    for (const QString &item : items) {
+        listStack->addItem("• " + item);
     }
 }
