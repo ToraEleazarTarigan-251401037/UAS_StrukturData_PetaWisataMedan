@@ -1,0 +1,17 @@
+# Folder build CMake & Qt Creator
+build/
+build-*/
+.qtcreator/
+.qtc_clangd/
+.qt/
+
+# File konfigurasi lokal user
+*.user
+*.pro.user
+CMakeLists.txt.user
+*.autosave
+
+# File kompilasi & executable
+*.o
+*.obj
+*.exe
